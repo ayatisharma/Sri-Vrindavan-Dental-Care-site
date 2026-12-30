@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clinic dashboard</title>
+<style>body{font:16px system-ui;max-width:800px;margin:auto;padding:20px}article{border-bottom:1px solid #ccc;padding:12px 0}button,a,input{font:inherit;margin-right:8px;padding:6px}</style>
+<h1>Clinic dashboard</h1><form id="f"><input type="password" id="pw" placeholder="Password" required><button>Open / refresh</button></form><p id="s"></p><h2>Appointments</h2><div id="a"></div><h2>Messages</h2><div id="m"></div>
+<script>
+const $=s=>document.querySelector(s),el=(t,x)=>Object.assign(document.createElement(t),{textContent:x||''});
+const api=(u,o={})=>fetch('/api/admin/'+u,{...o,headers:{'x-password':$('#pw').value}}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error);return j});
+const link=(label,p,text)=>Object.assign(el('a',label),{href:`https://wa.me/91${p}?text=${encodeURIComponent(text)}`,target:'_blank',rel:'noopener'});
+async function load(){try{const d=await api('data'),tom=new Date(Date.now()+86400000).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});$('#s').textContent='';
+ $('#a').replaceChildren(...d.appointments.sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).map(a=>{const r=el('article');r.append(el('p',`${a.date===tom?'TOMORROW: ':''}${a.date} ${a.time}, ${a.name}, ${a.phone}, ${a.treatment}, ${a.status}. ${a.note}`));
+  if(a.status!=='cancelled'){for(const [s,l] of [['confirmed','Confirm'],['done','Mark done'],['cancelled','Cancel']]){const b=el('button',l);b.onclick=()=>api('status',{method:'POST',body:JSON.stringify({id:a.id,status:s})}).then(load).catch(e=>$('#s').textContent=e.message);r.append(b)}}
+  if(a.status==='confirmed')r.append(link('Send WhatsApp reminder',a.phone,`Namaste ${a.name}, a reminder of your appointment at Sri Vrindavan Dental Care on ${a.date} at ${a.time}. Reply here to reschedule.`));return r}));
+ $('#m').replaceChildren(...d.messages.reverse().map(m=>{const r=el('article');r.append(el('p',`${m.name}, ${m.phone}: ${m.text}`),link('Reply on WhatsApp',m.phone,`Namaste ${m.name}, this is Sri Vrindavan Dental Care.`));return r}))
+}catch(e){$('#s').textContent=e.message}}
+$('#f').onsubmit=e=>{e.preventDefault();load()};
+</script>

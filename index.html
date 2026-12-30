@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sri Vrindavan Dental Care</title><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10363f;--teal:#0d5c63;--gold:#d9a521;--mint:#eef7f5;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:17px/1.6 Mukta,sans-serif;color:var(--ink);background:var(--mint)}
+h1,h2{font-family:Fraunces,serif;line-height:1.15}h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:0}
+section,nav,footer{padding:48px max(20px,calc(50% - 520px))}nav{padding-top:14px;padding-bottom:14px;display:flex;gap:18px;flex-wrap:wrap;background:var(--white);position:sticky;top:0;z-index:2}
+nav b{margin-right:auto}a{color:var(--teal);font-weight:600}
+.hero{background:var(--teal);color:var(--white);text-align:center}
+.arch{display:flex;justify-content:center;gap:clamp(3px,1vw,10px);height:150px;margin-top:24px}
+.arch button{width:clamp(42px,11vw,76px);height:82px;border-radius:14px 14px 30px 30px;padding:2px;font-size:13px;line-height:1.2;transform:translateY(var(--y))}
+button,.btn{font:600 16px Mukta,sans-serif;border:2px solid var(--gold);background:var(--white);color:var(--ink);border-radius:8px;padding:10px 16px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true],.primary{background:var(--gold)}:focus-visible{outline:3px solid #e8702a;outline-offset:2px}
+details{background:var(--white);border-bottom:1px solid #cfe3df;padding:14px 18px}summary{cursor:pointer;font-weight:600}
+.cols{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+input,select,textarea{width:100%;font:inherit;padding:10px;margin:4px 0 12px;border:1px solid #9bbdb8;border-radius:8px;background:var(--white);color:var(--ink)}
+#slots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.wa{position:fixed;right:16px;bottom:16px;background:#146c43;color:#fff;border-color:#fff;z-index:3}
+footer{background:var(--ink);color:#fff}
+</style></head><body>
+<nav><b>Sri Vrindavan Dental Care</b><a href="#treatments">Treatments</a><a href="#facilities">Facilities</a><a href="#book">Book</a><a href="#contact">Contact</a></nav>
+<section class="hero"><h1>Gentle care for your whole family’s smile</h1><p>Tap a tooth to tell us what you need.</p><div class="arch" id="arch"></div><p id="advice" aria-live="polite"></p></section>
+<section id="treatments"><h2>Treatments</h2><div id="list"></div></section>
+<section id="facilities" style="background:#fff"><h2>Facilities</h2><div class="cols"><p><b>Sterilised instruments</b><br>Cleaned and autoclaved between patients.</p><p><b>Digital X-ray</b><br>Quick images you can see with your dentist.</p><p><b>Comfortable treatment room</b><br>Modern dental chair and a calm setting.</p><p><b>Easy payment</b><br>Cash and UPI accepted.</p></div></section>
+<section id="book" class="cols"><form id="appt"><h2>Book an appointment</h2>
+<label>Name<input name="name" required maxlength="60"></label><label>Mobile number<input name="phone" type="tel" required></label>
+<label>Treatment<select name="treatment" id="treat"></select></label><label>Date<input name="date" type="date" required></label>
+<div id="slots" aria-live="polite">Choose a date to see free times.</div><label>Anything we should know?<textarea name="note" maxlength="300"></textarea></label>
+<button class="primary">Request appointment</button><p role="status"></p><div id="after"></div></form>
+<form id="msg"><h2>Send us a message</h2><label>Name<input name="name" required maxlength="60"></label><label>Mobile number<input name="phone" type="tel" required></label><label>Message<textarea name="text" rows="5" required maxlength="800"></textarea></label><button class="primary">Send message</button><p role="status"></p></form></section>
+<footer id="contact"><h2>Visit us</h2><p id="addr"></p><p id="hours"></p><p id="phone"></p><p>For heavy bleeding, facial swelling with trouble breathing or swallowing, or a serious injury, go to a hospital emergency department at once.</p></footer>
+<a class="btn wa" id="wa" target="_blank" rel="noopener">Chat on WhatsApp</a>
+<script>
+const $=s=>document.querySelector(s),el=(t,txt)=>Object.assign(document.createElement(t),{textContent:txt||''});
+const T=[['Check-up','Check-up and cleaning','Examination, scaling and polishing.'],['Pain','Root canal treatment','Treats an infected tooth so it can be saved.'],['Cavity','Tooth filling','Tooth-coloured fillings for decay.'],['Missing','Crowns, bridges and implants','Replace or protect damaged and missing teeth.'],['Crooked','Braces and aligners','Straighten teeth and correct the bite.'],['Stains','Teeth whitening','Lighten stains after a dental check.'],['Kids','Children’s dentistry','Gentle check-ups, sealants and fluoride.']];
+let cfg,time='';
+T.forEach(([k,n,d],i)=>{const x=el('details'),s=el('summary',n);x.append(s,el('p',d));$('#list').append(x);$('#treat').append(el('option',n));
+ const b=el('button',k);b.style.setProperty('--y',(i-3)**2*6+'px');b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{document.querySelectorAll('#arch button').forEach(y=>y.setAttribute('aria-pressed',y===b));$('#treat').value=n;const a=el('a','Book this');a.href='#book';a.style.color='#fff';$('#advice').replaceChildren(n+': '+d+' ',a)};$('#arch').append(b)});
+fetch('/api/config').then(r=>r.json()).then(c=>{cfg=c;$('#addr').textContent=c.address;$('#hours').textContent=c.hours;$('#phone').textContent=c.phone;$('#wa').href=wa('Hello, I would like to book a dental appointment.')});
+const wa=t=>`https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(t)}`;
+const date=$('[name=date]');date.min=new Date().toLocaleDateString('en-CA');
+async function slots(){time='';const d=date.value,box=$('#slots');const list=await(await fetch('/api/slots?date='+d)).json();if(d!==date.value)return;
+ box.replaceChildren(...list.map(t=>{const b=el('button',t);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{time=t;[...box.children].forEach(y=>y.setAttribute('aria-pressed',y===b))};return b}));
+ if(!list.length)box.textContent='No free times that day. Try another date.'}
+date.onchange=slots;
+function reminder(a){const s=a.date.replace(/-/g,'')+'T'+a.time.replace(':','')+'00';
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SVDC//EN','BEGIN:VEVENT','UID:'+Date.now()+'@svdc','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;TZID=Asia/Kolkata:'+s,'DURATION:PT30M','SUMMARY:Dentist - Sri Vrindavan Dental Care','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Dental appointment tomorrow','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const c=el('a','Add reminder to my calendar');c.className='btn';c.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));c.download='dental-appointment.ics';
+ const w=el('a','Send details on WhatsApp');w.className='btn';w.target='_blank';w.href=wa(`Hello, I am ${a.name}. I requested ${a.treatment} on ${a.date} at ${a.time}.`);$('#after').replaceChildren(c,' ',w)}
+for(const [id,url,ok] of [['#appt','/api/appointments','Request received. The clinic will confirm your time.'],['#msg','/api/messages','Message sent. We will get back to you.']])
+ $(id).onsubmit=async e=>{e.preventDefault();const f=e.target,out=f.querySelector('[role=status]'),btn=f.querySelector('.primary'),data=Object.fromEntries(new FormData(f));
+  if(id==='#appt'){if(!time){out.textContent='Pick a time first.';return}data.time=time}
+  btn.disabled=true;try{const r=await fetch(url,{method:'POST',body:JSON.stringify(data)}),j=await r.json();out.textContent=r.ok?ok:j.error;if(r.ok){if(id==='#appt'){reminder(data);slots()}f.reset()}}catch{out.textContent='No connection. Please try again or call us.'}btn.disabled=false};
+</script></body></html>
